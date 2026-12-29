@@ -1,91 +1,76 @@
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MdWbSunny, MdNightlight } from 'react-icons/md';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-interface HeaderProps {
-  isDark: boolean;
-  setIsDark: (value: boolean) => void;
-}
+type Props = { isDark: boolean; setIsDark: (value: boolean) => void };
 
-const Header = ({ isDark, setIsDark }: HeaderProps) => {
+const links = [
+  ['home', 'home'],
+  ['journey', 'journey_nav'],
+  ['canada', 'canada_nav'],
+  ['skills', 'skills_nav'],
+  ['projects', 'projects'],
+  ['contact', 'contact'],
+];
+
+function Header({ isDark, setIsDark }: Props) {
   const { t, i18n } = useTranslation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState('home');
 
-  const toggleLanguage = () => {
-    const newLang = i18n.language.startsWith('en') ? 'zh' : 'en';
-    i18n.changeLanguage(newLang);
-    setIsMenuOpen(false);
-  };
+  useEffect(() => {
+    let pending = false;
+    function update() {
+      const sections = links.map(([id]) => document.getElementById(id)).filter(Boolean);
+      const last = sections.filter(section => section!.getBoundingClientRect().top <= 145).pop();
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      setActive(atBottom ? 'contact' : last?.id || 'home');
+      pending = false;
+    }
+    function onScroll() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(update);
+      }
+    }
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const linkClass = `text-sm font-medium transition hover:text-sky-500 ${isDark ? 'text-slate-300' : 'text-slate-600'}`;
+  function handleLanguage() {
+    void i18n.changeLanguage(i18n.language.startsWith('zh') ? 'en' : 'zh');
+    setMenuOpen(false);
+  }
 
   return (
-    <header className={`sticky top-0 z-50 border-b backdrop-blur-xl ${isDark ? 'border-white/10 bg-slate-950/90' : 'border-slate-200 bg-white/90'}`}>
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-        <Link to="/" className="flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-sm font-bold text-white">
-            JC
-          </span>
-          <span>
-            <span className={`block text-base font-bold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>Julia Chu</span>
-            <span className={`block text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Web Developer</span>
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-          <Link className={linkClass} to="/">{t('home')}</Link>
-          <Link className={linkClass} to="/about">{t('about')}</Link>
-          <Link className={linkClass} to="/projects">{t('projects')}</Link>
-          <Link className={linkClass} to="/contact">{t('contact')}</Link>
-          <div className="flex items-center gap-3 border-l border-current/15 pl-6">
-            <button onClick={toggleLanguage} className={linkClass} aria-label="Switch language">
-              {t('switch_lang')}
-            </button>
-            <button
-              onClick={() => setIsDark(!isDark)}
-              className={`rounded-lg p-2 transition hover:bg-slate-500/10 ${isDark ? 'text-amber-300' : 'text-slate-600'}`}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {isDark ? <MdWbSunny size={19} /> : <MdNightlight size={19} />}
-            </button>
-          </div>
+    <header className="site-header">
+      <div className="site-shell header-inner">
+        <a className="brand" href="#home" onClick={() => setMenuOpen(false)} aria-label="Julia Chu — Home">
+          <span className="brand-mark" aria-hidden="true">JC.</span>
+          <span className="brand-name">Julia Chu</span>
+        </a>
+        <nav id="portfolio-nav" aria-label={t('navigation_label')} className={'site-nav' + (menuOpen ? ' is-open' : '')}>
+          {links.map(([id, key]) => (
+            <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
+              onClick={() => { setMenuOpen(false); setActive(id); }}>
+              {t(key)}
+            </a>
+          ))}
         </nav>
-
-        <div className="flex items-center gap-2 md:hidden">
-          <button onClick={toggleLanguage} className={`rounded-lg px-2 py-2 text-sm font-medium ${linkClass}`}>
-            {t('switch_lang')}
+        <div className="header-controls">
+          <button type="button" className="language-control" onClick={handleLanguage} aria-label={t('switch_lang')}>{t('switch_lang')}</button>
+          <button type="button" className="icon-control" onClick={() => setIsDark(!isDark)} aria-label={t(isDark ? 'light_mode' : 'dark_mode')}>
+            {isDark ? <MdWbSunny size={20} /> : <MdNightlight size={20} />}
           </button>
-          <button
-            onClick={() => setIsDark(!isDark)}
-            className={`rounded-lg p-2 ${isDark ? 'text-amber-300' : 'text-slate-600'}`}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <MdWbSunny size={19} /> : <MdNightlight size={19} />}
-          </button>
-          <button
-            className={`rounded-lg px-2 py-2 text-xl ${isDark ? 'text-white' : 'text-slate-800'}`}
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? '×' : '☰'}
+          <button type="button" className="menu-control icon-control" aria-controls="portfolio-nav" aria-expanded={menuOpen}
+            aria-label={t(menuOpen ? 'close_menu' : 'open_menu')} onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? '×' : '☰'}
           </button>
         </div>
       </div>
-
-      {isMenuOpen && (
-        <nav className={`border-t px-6 py-4 md:hidden ${isDark ? 'border-white/10 bg-slate-950' : 'border-slate-200 bg-white'}`} aria-label="Mobile navigation">
-          <div className="mx-auto flex max-w-6xl flex-col gap-4">
-            <Link className={linkClass} to="/" onClick={() => setIsMenuOpen(false)}>{t('home')}</Link>
-            <Link className={linkClass} to="/about" onClick={() => setIsMenuOpen(false)}>{t('about')}</Link>
-            <Link className={linkClass} to="/projects" onClick={() => setIsMenuOpen(false)}>{t('projects')}</Link>
-            <Link className={linkClass} to="/contact" onClick={() => setIsMenuOpen(false)}>{t('contact')}</Link>
-          </div>
-        </nav>
-      )}
     </header>
   );
-};
+}
 
 export default Header;
