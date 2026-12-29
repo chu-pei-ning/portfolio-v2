@@ -24,6 +24,6 @@ npm run lint
 
 ### Résumé downloads
 
-Once both final PDF résumés are approved, add them under `public/resumes/` and update `src/data/resumes.ts` with the corresponding paths. The download controls are hidden until those paths are configured.
+The public Chinese and English PDFs are under `public/resumes/`, with paths configured in `src/data/resumes.ts`. The homepage and contact section offer both downloads. Keep private print editions and personal contact details outside the repository.
 
 The portfolio highlights completed coursework in Canada without claiming a degree, diploma, or certificate.

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
+import { resumes } from '../data/resumes';
 import { FaArrowDown, FaArrowRight, FaMapMarkerAlt, FaPlane, FaCanadianMapleLeaf } from 'react-icons/fa';
 
 
@@ -19,6 +20,9 @@ function Home() {
           <a href="#journey" className="btn btn-primary">{t('home_btn_about')} <FaArrowDown aria-hidden="true" /></a>
           <a href="#projects" className="btn btn-outline">{t('home_btn_project')} <FaArrowRight aria-hidden="true" /></a>
         </div>
+        {resumes.length > 0 && <div className="hero-resume-links">
+          {resumes.map(resume => <a className="text-link" href={resume.url} key={resume.language} download>{t('resume_' + resume.language)} <FaArrowDown aria-hidden="true" /></a>)}
+        </div>}
       </motion.div>
       <motion.aside className="journey-postcard" initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6, delay: .1 }}>
         <div className="postcard-top">
