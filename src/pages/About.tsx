@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { FaGraduationCap, FaBriefcase, FaCanadianMapleLeaf, FaMapMarkerAlt, FaGlobe, FaCode, FaArrowRight } from 'react-icons/fa';
+import { FaGraduationCap, FaBriefcase, FaCanadianMapleLeaf, FaMapMarkerAlt, FaGlobe, FaCode, FaArrowRight, FaChevronDown } from 'react-icons/fa';
 import { journey } from '../data/journey';
 
 const icons = { education: FaGraduationCap, work: FaBriefcase, canada: FaCanadianMapleLeaf, now: FaMapMarkerAlt };
@@ -29,11 +29,17 @@ function About() {
                 initial={reduce ? false : { opacity: 0, x: 12 }} whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.18 }} transition={{ duration: .35 }}>
                 <span className="timeline-pin" aria-hidden="true"><Icon /></span>
-                <div className="timeline-meta"><span>{entry.period}</span><span>{t('journey_kind_' + entry.kind)}</span></div>
+                <div className="timeline-meta"><span>{entry.periodKey ? t(entry.periodKey) : entry.period}</span><span>{t('journey_kind_' + entry.kind)}</span></div>
                 <h3>{t('journey_' + entry.id + '_role')}</h3>
                 <p className="timeline-company">{t('journey_' + entry.id + '_org')}</p>
                 <p className="timeline-place"><FaMapMarkerAlt aria-hidden="true"/> {t('journey_' + entry.id + '_place')}</p>
-                {entry.kind === 'canada' && <a className="text-link" href="#canada">{t('postcard_link')} <FaArrowRight aria-hidden="true"/></a>}
+                {entry.detailKeys && entry.detailKeys.length > 0 && (
+                  <details className="timeline-details">
+                    <summary>{t('journey_expand')} <FaChevronDown aria-hidden="true" /></summary>
+                    <ul>{entry.detailKeys.map(key => <li key={key}>{t(key)}</li>)}</ul>
+                  </details>
+                )}
+                {entry.id === 'canada_work' && <a className="text-link" href="#canada">{t('postcard_link')} <FaArrowRight aria-hidden="true"/></a>}
               </motion.li>
             );
           })}
@@ -56,6 +62,7 @@ function About() {
           <div className="canada-items">
             <article><FaGlobe aria-hidden="true"/><div><h3>{t('canada_english_title')}</h3><p>{t('canada_english_body')}</p></div></article>
             <article><FaCode aria-hidden="true"/><div><h3>{t('canada_study_title')}</h3><p>{t('canada_study_body')}</p></div></article>
+            <article><FaBriefcase aria-hidden="true"/><div><h3>{t('canada_work_title')}</h3><p>{t('canada_work_body')}</p></div></article>
             <article><FaMapMarkerAlt aria-hidden="true"/><div><h3>{t('canada_return_title')}</h3><p>{t('canada_return_body')}</p></div></article>
           </div>
         </div>

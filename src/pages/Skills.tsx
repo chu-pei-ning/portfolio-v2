@@ -26,7 +26,7 @@ function Skills() {
           <h3>{t('strengths_business')}</h3>
           <p>{t('strengths_business_body')}</p>
           <ul className="skill-list">
-            <li>{t('skill_admin')}</li><li>{t('skill_coordination')}</li><li>{t('skill_data')}</li>
+            <li>{t('skill_admin')}</li><li>{t('skill_coordination')}</li><li>{t('skill_data')}</li><li>{t('skill_sales')}</li><li>{t('skill_digital_marketing')}</li>
           </ul>
         </article>
         <article className="strength-card strength-digital">

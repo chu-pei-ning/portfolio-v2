@@ -257,3 +257,22 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .flight-path svg { animation: none; }
 }
+
+/* Expandable notes are only shown for milestones with confirmed detail. */
+.timeline-details { margin-top: 12px; }
+.timeline-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 32px;
+  font-size: .83rem;
+  color: var(--accent);
+  font-weight: 700;
+  list-style: none;
+}
+.timeline-details summary::-webkit-details-marker { display: none; }
+.timeline-details summary svg { font-size: .7rem; transition: transform .2s; }
+.timeline-details[open] summary svg { transform: rotate(180deg); }
+.timeline-details ul { color: var(--muted); font-size: .87rem; line-height: 1.75; margin: 6px 0 2px; padding-left: 19px; list-style: disc; }
+.timeline-details li + li { margin-top: 4px; }
