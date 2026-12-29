@@ -1,119 +1,67 @@
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { FaGraduationCap, FaBriefcase, FaCanadianMapleLeaf, FaMapMarkerAlt, FaGlobe, FaCode, FaArrowRight } from 'react-icons/fa';
+import { journey } from '../data/journey';
 
-type Props = {
-  isDark: boolean;
-};
+const icons = { education: FaGraduationCap, work: FaBriefcase, canada: FaCanadianMapleLeaf, now: FaMapMarkerAlt };
 
-const coreSkills = ['JavaScript', 'React', 'HTML', 'CSS', 'TypeScript'];
-const projectTechnologies = [
-  'Node.js',
-  'Express.js',
-  'MongoDB',
-  'Astro',
-  'Sass',
-  'Tailwind CSS',
-  'Git & GitHub',
-  'Postman',
-];
-
-const About = ({ isDark }: Props) => {
+function About() {
   const { t } = useTranslation();
-  const headingClass = isDark ? 'text-sky-300' : 'text-sky-700';
-  const cardClass = isDark
-    ? 'border-white/10 bg-white/[0.04]'
-    : 'border-slate-200 bg-white';
+  const reduce = useReducedMotion();
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`mx-auto min-h-[calc(100vh-112px)] w-full max-w-5xl px-2 py-12 sm:px-6 sm:py-16 ${isDark ? 'text-slate-100' : 'text-slate-900'}`}
-    >
-      <header className="mb-10 max-w-3xl">
-        <p className={`mb-3 text-sm font-semibold uppercase tracking-[0.2em] ${headingClass}`}>
-          {t('about_eyebrow')}
-        </p>
-        <h1 className="mb-5 text-4xl font-bold tracking-tight sm:text-5xl">
-          {t('about_title')}
-        </h1>
-        <p className={`text-lg leading-8 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-          {t('about_lead')}
-        </p>
-      </header>
-
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <article className={`rounded-3xl border p-6 sm:p-8 ${cardClass}`}>
-          <h2 className={`mb-5 text-xl font-bold ${headingClass}`}>
-            {t('about_journey_title')}
-          </h2>
-          <div className={`space-y-4 text-base leading-8 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-            <p>{t('about_p1')}</p>
-            <p>{t('about_p2')}</p>
-            <p>{t('about_p3')}</p>
-            <p>{t('about_p4')}</p>
+    <>
+      <section id="journey" className="portfolio-section section-block journey-layout" aria-labelledby="journey-title">
+        <header className="section-heading journey-heading">
+          <p className="eyebrow">{t('journey_eyebrow')}</p>
+          <h2 id="journey-title">{t('about_journey_title')}</h2>
+          <p className="section-copy">{t('journey_intro')}</p>
+          <div className="margin-note">
+            <span aria-hidden="true">↳</span>
+            <p>{t('journey_note')}</p>
           </div>
-        </article>
+        </header>
+        <ol className="timeline">
+          {journey.map(entry => {
+            const Icon = icons[entry.kind];
+            return (
+              <motion.li key={entry.id} className={'timeline-entry timeline-' + entry.kind}
+                initial={reduce ? false : { opacity: 0, x: 12 }} whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.18 }} transition={{ duration: .35 }}>
+                <span className="timeline-pin" aria-hidden="true"><Icon /></span>
+                <div className="timeline-meta"><span>{entry.period}</span><span>{t('journey_kind_' + entry.kind)}</span></div>
+                <h3>{t('journey_' + entry.id + '_role')}</h3>
+                <p className="timeline-company">{t('journey_' + entry.id + '_org')}</p>
+                <p className="timeline-place"><FaMapMarkerAlt aria-hidden="true"/> {t('journey_' + entry.id + '_place')}</p>
+                {entry.kind === 'canada' && <a className="text-link" href="#canada">{t('postcard_link')} <FaArrowRight aria-hidden="true"/></a>}
+              </motion.li>
+            );
+          })}
+        </ol>
+      </section>
 
-        <aside className={`rounded-3xl border p-6 sm:p-8 ${cardClass}`}>
-          <h2 className={`mb-5 text-xl font-bold ${headingClass}`}>
-            {t('about_education_title')}
-          </h2>
-          <p className="font-semibold">{t('about_education_name')}</p>
-          <p className={`mt-2 text-sm leading-7 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-            {t('about_education_detail')}
-          </p>
-          <div className="mt-6 border-t border-current/10 pt-5">
-            <h3 className={`mb-3 text-sm font-semibold uppercase tracking-[0.12em] ${headingClass}`}>
-              {t('about_work_style_title')}
-            </h3>
-            <p className={`text-sm leading-7 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-              {t('about_work_style')}
-            </p>
-          </div>
-        </aside>
-      </div>
-
-      <section className="mt-10">
-        <div className="mb-5">
-          <h2 className="text-2xl font-bold">{t('skills_title')}</h2>
-          <p className={`mt-2 text-sm leading-6 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            {t('skills_intro')}
-          </p>
+      <section id="canada" className="portfolio-section canada-section" aria-labelledby="canada-title">
+        <div className="canada-cover">
+          <div className="canada-cover-label"><FaCanadianMapleLeaf aria-hidden="true"/> Vancouver, Canada</div>
+          <span className="canada-cover-number">2.5<span>{t('year_unit')}</span></span>
+          <span className="canada-cover-dates">MAY 2024 — NOV 2026</span>
+          <div className="canada-cover-route"><span>Taiwan</span><span className="return-dashes" aria-hidden="true">↗</span><span>Canada</span><span className="return-dashes" aria-hidden="true">↘</span><span>Taiwan</span></div>
         </div>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className={`rounded-3xl border p-6 ${cardClass}`}>
-            <h3 className={`mb-4 font-semibold ${headingClass}`}>
-              {t('skills_core_title')}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {coreSkills.map((skill) => (
-                <span key={skill} className={`rounded-lg px-3 py-2 text-sm font-medium ${isDark ? 'bg-sky-400/10 text-sky-200' : 'bg-sky-50 text-sky-800'}`}>
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className={`rounded-3xl border p-6 ${cardClass}`}>
-            <h3 className={`mb-4 font-semibold ${headingClass}`}>
-              {t('skills_exposure_title')}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {projectTechnologies.map((skill) => (
-                <span key={skill} className={`rounded-lg px-3 py-2 text-sm font-medium ${isDark ? 'bg-white/10 text-slate-300' : 'bg-slate-100 text-slate-700'}`}>
-                  {skill}
-                </span>
-              ))}
-            </div>
-            <p className={`mt-4 text-xs leading-6 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              {t('skills_exposure_note')}
-            </p>
+        <div className="canada-content">
+          <header className="section-heading">
+            <p className="eyebrow">{t('canada_eyebrow')}</p>
+            <h2 id="canada-title">{t('canada_title')}</h2>
+            <p className="section-copy">{t('canada_intro')}</p>
+          </header>
+          <div className="canada-items">
+            <article><FaGlobe aria-hidden="true"/><div><h3>{t('canada_english_title')}</h3><p>{t('canada_english_body')}</p></div></article>
+            <article><FaCode aria-hidden="true"/><div><h3>{t('canada_study_title')}</h3><p>{t('canada_study_body')}</p></div></article>
+            <article><FaMapMarkerAlt aria-hidden="true"/><div><h3>{t('canada_return_title')}</h3><p>{t('canada_return_body')}</p></div></article>
           </div>
         </div>
       </section>
-    </motion.section>
+    </>
   );
-};
+}
 
 export default About;
